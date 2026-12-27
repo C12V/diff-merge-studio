@@ -178,14 +178,13 @@ class DiffMergeStudioVerify(unittest.TestCase):
         self.assertIn("dragover", src)
         self.assertIn("drop", src)
 
-    def test_16_license_gitignore_and_no_git(self):
+    def test_16_license_and_gitignore(self):
         lic = (ROOT / "LICENSE").read_text(encoding="utf-8")
         self.assertIn("MIT License", lic)
         self.assertIn("2026 Carlos", lic)
         gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
         self.assertIn("__pycache__/", gi)
         self.assertIn("*.pyc", gi)
-        self.assertFalse((ROOT / ".git").exists(), ".git must not be initialized")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Ferramenta local de diff Myers O(ND), refinamento por palavras, merge 3-way e exportacao de unified patch." />
+    <title>diff-merge-studio — Diff Myers &amp; Merge 3-Way</title>
+    <link rel="stylesheet" href="css/diff.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">DM</span>
+        <div>
+          <h1>diff-merge-studio</h1>
+          <div class="brand-sub">Myers O(ND), word-diff, merge 3-way e exportacao .patch — 100% local</div>
+        </div>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="Modo">
+        <button type="button" id="tab-diff" class="seg-btn is-active" role="tab">Diff</button>
+        <button type="button" id="tab-merge" class="seg-btn" role="tab">Merge 3-Way</button>
+      </div>
+    </header>
+
+    <main class="main-shell">
+      <div id="status-msg" class="status-msg" aria-live="polite"></div>
+
+      <section id="diff-section">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="segmented">
+              <button type="button" id="layout-split" class="seg-btn is-active">Split</button>
+              <button type="button" id="layout-unified" class="seg-btn">Unified</button>
+            </div>
+            <label class="check-opt">
+              <input type="checkbox" id="opt-ignore-ws" />
+              Ignorar espacos
+            </label>
+            <label class="check-opt">
+              <input type="checkbox" id="opt-ignore-case" />
+              Ignorar caixa
+            </label>
+            <label class="check-opt">
+              Contexto
+              <select id="opt-context" class="ctx-select">
+                <option value="1">1</option>
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="toolbar-group">
+            <span id="diff-stats" class="stats-pill"></span>
+            <button type="button" id="btn-swap" class="btn btn-sm">Inverter lados</button>
+            <button type="button" id="btn-copy-patch" class="btn btn-sm">Copiar patch</button>
+            <button type="button" id="btn-export-patch" class="btn btn-sm btn-primary">Baixar .patch</button>
+          </div>
+        </div>
+
+        <div class="editors-grid">
+          <div id="left-drop" class="panel">
+            <div class="panel-head">
+              <h2>Original <span id="left-name" class="file-name">original.conf</span></h2>
+              <label class="btn btn-sm file-label" for="left-file">Carregar</label>
+              <input id="left-file" class="file-input" type="file" />
+            </div>
+            <textarea
+              id="left-text"
+              class="code-input"
+              spellcheck="false"
+              placeholder="Cole o texto original ou arraste um arquivo (max 2 MB)..."
+            ></textarea>
+          </div>
+
+          <div id="right-drop" class="panel">
+            <div class="panel-head">
+              <h2>Modificado <span id="right-name" class="file-name">modificado.conf</span></h2>
+              <label class="btn btn-sm file-label" for="right-file">Carregar</label>
+              <input id="right-file" class="file-input" type="file" />
+            </div>
+            <textarea
+              id="right-text"
+              class="code-input"
+              spellcheck="false"
+              placeholder="Cole o texto modificado ou arraste um arquivo (max 2 MB)..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="diff-frame">
+          <div id="diff-container" class="diff-scroll"></div>
+          <div id="minimap" class="minimap" aria-label="Minimapa de hunks"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Unified Diff (.patch)</h2>
+          </div>
+          <textarea id="patch-preview" class="code-input patch-area" readonly spellcheck="false"></textarea>
+        </div>
+      </section>
+
+      <section id="merge-section" hidden>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button type="button" id="btn-run-merge" class="btn btn-primary">Executar Merge 3-Way</button>
+            <span id="merge-stats" class="stats-pill"></span>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-copy-merged" class="btn btn-sm">Copiar resultado</button>
+            <button type="button" id="btn-download-merged" class="btn btn-sm btn-primary">Baixar resultado</button>
+          </div>
+        </div>
+
+        <div class="editors-grid three-col">
+          <div class="panel">
+            <div class="panel-head"><h2>Base</h2></div>
+            <textarea id="base-text" class="code-input" spellcheck="false" placeholder="Versao ancestral comum..."></textarea>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Local</h2></div>
+            <textarea id="local-text" class="code-input" spellcheck="false" placeholder="Suas alteracoes..."></textarea>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Remoto</h2></div>
+            <textarea id="remote-text" class="code-input" spellcheck="false" placeholder="Alteracoes remotas..."></textarea>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Resolucao de conflitos</h2></div>
+          <div id="merge-container" class="merge-blocks"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Resultado consolidado</h2></div>
+          <textarea id="merged-output" class="code-input patch-area" readonly spellcheck="false"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/myers.js" defer></script>
+    <script src="js/merge3.js" defer></script>
+    <script src="js/patch-export.js" defer></script>
+    <script src="js/renderer.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>
